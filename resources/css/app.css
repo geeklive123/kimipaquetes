@@ -1,0 +1,127 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    /* Colores de marca y superficies */
+    --kimy-primary: #43216D;
+    --kimy-primary-hover: #351958;
+    --kimy-primary-soft: #F2ECF8;
+    --kimy-secondary: #8251A1;
+    --kimy-accent: #D875AD;
+    --kimy-bg: #F9F5FC;
+    --kimy-surface: #FFFFFF;
+    --kimy-surface-muted: #F3EDF8;
+    --kimy-ink: #241B30;
+    --kimy-muted: #5E526E;
+    --kimy-border: #E6DDF0;
+
+    /* Estados operativos (diferenciados de la marca) */
+    --kimy-success-bg: #ECFDF5;
+    --kimy-success-text: #065F46;
+    --kimy-warning-bg: #FFFBEB;
+    --kimy-warning-text: #92400E;
+    --kimy-danger-bg: #FFF1F2;
+    --kimy-danger-text: #BE123C;
+    --kimy-info-bg: #F0F9FF;
+    --kimy-info-text: #0369A1;
+
+    /* Tipografía, radios, sombras, tamaños y transiciones */
+    --kimy-radius-sm: 0.5rem;
+    --kimy-radius-md: 0.75rem;
+    --kimy-radius-lg: 1rem;
+    --kimy-control-height: 2.75rem;
+    --kimy-shadow-sm: 0 1px 2px 0 rgba(36, 27, 48, 0.05);
+    --kimy-shadow-md: 0 8px 24px -6px rgba(67, 33, 109, 0.12), 0 2px 6px -2px rgba(36, 27, 48, 0.05);
+    --kimy-focus-ring: 0 0 0 3px rgba(130, 81, 161, 0.28);
+    --kimy-transition: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@layer base {
+    html {
+        color: var(--kimy-ink);
+        background-color: var(--kimy-bg);
+    }
+
+    body {
+        @apply bg-kimy-bg font-sans text-kimy-ink antialiased;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--kimy-secondary);
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    .kimy-card {
+        @apply rounded-2xl border border-kimy-border bg-kimy-surface shadow-kimy-sm;
+    }
+
+    .kimy-card-muted {
+        @apply rounded-2xl border border-kimy-border bg-kimy-surface-muted;
+    }
+
+    .kimy-btn {
+        @apply inline-flex min-h-[2.625rem] items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-kimy-secondary focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .kimy-btn-primary {
+        @apply kimy-btn border border-transparent bg-kimy-primary text-white shadow-kimy-sm hover:bg-kimy-primary-hover active:bg-kimy-primary-hover;
+    }
+
+    .kimy-btn-secondary {
+        @apply kimy-btn border border-kimy-border bg-kimy-surface text-kimy-ink shadow-kimy-sm hover:border-kimy-secondary/50 hover:bg-kimy-surface-muted;
+    }
+
+    .kimy-btn-danger {
+        @apply kimy-btn border border-transparent bg-rose-600 text-white shadow-kimy-sm hover:bg-rose-700 focus:ring-rose-500 active:bg-rose-800;
+    }
+
+    .kimy-input {
+        @apply block min-h-[2.75rem] w-full rounded-xl border-kimy-border bg-kimy-surface px-3.5 py-2 text-sm text-kimy-ink shadow-kimy-sm placeholder:text-kimy-muted/60 focus:border-kimy-secondary focus:ring-2 focus:ring-kimy-secondary/25;
+    }
+
+    .kimy-select {
+        @apply block min-h-[2.75rem] w-full rounded-xl border-kimy-border bg-kimy-surface px-3.5 py-2 text-sm text-kimy-ink shadow-kimy-sm focus:border-kimy-secondary focus:ring-2 focus:ring-kimy-secondary/25;
+        background-image: none !important;
+        -webkit-appearance: auto;
+        -moz-appearance: auto;
+        appearance: auto;
+    }
+
+    .kimy-label {
+        @apply block text-xs font-semibold uppercase tracking-wide text-kimy-muted;
+    }
+
+    .kimy-table-wrap {
+        @apply overflow-x-auto rounded-2xl border border-kimy-border bg-kimy-surface shadow-kimy-sm;
+    }
+
+    .kimy-table {
+        @apply min-w-full divide-y divide-kimy-border text-left text-sm;
+    }
+
+    .kimy-th {
+        @apply bg-kimy-surface-muted/80 px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-kimy-muted;
+    }
+
+    .kimy-td {
+        @apply px-3 py-3 align-middle text-kimy-ink;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}
