@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## Actualización de seguridad de dependencias
+
+- Se actualizan Laravel dentro de la rama 13, CommonMark y los componentes Symfony afectados, sin modificar reglas comerciales.
+- Se actualizan Vite, concurrently y dependencias transitivas afectadas. El adaptador `@zxing/browser` se fija en 0.1.5 con `@zxing/library` 0.21.3 para mantener los requisitos de Node 22; las pruebas cubren decodificación QR y consulta sin envío duplicado.
+- La instalación, las pruebas JavaScript y la compilación se verifican con Node 22.23.5 y npm 10.9.9. Consultar los [avisos y versiones](SECURITY_DEPENDENCIES.md) y el procedimiento en [despliegue](DEPLOYMENT.md).
+
 ## Cierre de preparación
 
 - El logo oficial se resuelve por defecto con ruta portable y mantiene su proporción en el PNG QR, con respaldo textual si falta.

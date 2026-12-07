@@ -1,5 +1,29 @@
 # Despliegue
 
+## Actualización de seguridad sobre una instalación existente
+
+Después de publicar el commit de seguridad y autorizar el despliegue, crear primero un respaldo restaurable de base de datos, `.env` y archivos persistentes fuera de la raíz pública. Confirmar el repositorio, la rama y la ausencia de cambios locales en el servidor. Desde el directorio de la aplicación, actualizar únicamente si el historial puede avanzar sin divergencias:
+
+```bash
+git status --short --branch
+git fetch origin main
+git log -1 --oneline origin/main
+git merge --ff-only origin/main
+composer install --no-dev --optimize-autoloader --no-interaction
+composer check-platform-reqs --no-dev
+composer audit --no-dev
+npm ci --include=dev --engine-strict
+npm audit
+npm run build
+test ! -e public/hot
+php artisan optimize
+php artisan route:list
+```
+
+Confirmar que `origin/main` es el commit de seguridad aprobado antes de ejecutar `git merge`. Ejecutar Node 22.23.5 o una versión compatible con todos los requisitos de `package-lock.json`; en la verificación local se usó npm 10.9.9. Si Node no está disponible en el servidor, compilar desde el mismo commit en un entorno confiable y transferir `public/build` con su manifest. Reiniciar trabajadores de cola solo si se usan y están configurados. Comprobar acceso HTTPS, sesión, recepción, QR, cobro, entrega y permisos antes de abrir el servicio.
+
+Esta actualización no necesita regenerar `APP_KEY`, ejecutar seeders ni modificar el esquema. No sustituir el archivo `.env` existente. La reversión de código debe coordinarse con el respaldo y no resuelve por sí sola un cambio de datos.
+
 ## Zona horaria
 
 Configurar la siguiente variable en el archivo `.env` de producción:
