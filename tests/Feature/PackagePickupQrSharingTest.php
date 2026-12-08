@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Actions\Packages\GeneratePickupQrCodeAction;
+use App\Actions\Packages\ResolvePickupQrLogoAction;
 use App\Enums\PackageStatus;
 use App\Enums\UserRole;
 use App\Models\Branch;
@@ -37,7 +38,28 @@ class PackagePickupQrSharingTest extends TestCase
         $this->assertIsArray($imageInfo);
         $this->assertSame('image/png', $imageInfo['mime']);
         $this->assertSame(900, $imageInfo[0]);
-        $this->assertSame(1120, $imageInfo[1]);
+        $this->assertSame(1200, $imageInfo[1]);
+    }
+
+    public function test_wide_logo_uses_the_larger_header_area(): void
+    {
+        [$user, $package] = $this->userPackageAndToken();
+        $logo = imagecreatetruecolor(200, 100);
+        imagefill($logo, 0, 0, imagecolorallocate($logo, 0, 180, 0));
+        ob_start();
+        imagepng($logo);
+        $logoPng = ob_get_clean();
+        imagedestroy($logo);
+
+        $this->mock(ResolvePickupQrLogoAction::class, function (MockInterface $mock) use ($logoPng): void {
+            $mock->shouldReceive('execute')->once()->andReturn('data:image/png;base64,'.base64_encode($logoPng));
+        });
+
+        $response = $this->actingAs($user)->get(route('packages.pickup-qr.download', $package))->assertOk();
+        $image = imagecreatefromstring($response->getContent());
+        $this->assertNotFalse($image);
+        $this->assertSame(['red' => 0, 'green' => 180, 'blue' => 0, 'alpha' => 0], imagecolorsforindex($image, imagecolorat($image, 320, 100)));
+        imagedestroy($image);
     }
 
     public function test_png_uses_the_existing_pickup_token(): void

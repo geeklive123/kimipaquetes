@@ -32,19 +32,21 @@ class PackageCategoryManagementTest extends TestCase
     {
         $company = Company::factory()->create();
         $admin = User::factory()->for($company)->withRole(UserRole::Admin)->create();
-        $category = PackageCategory::factory()->for($company)->create();
+        $category = PackageCategory::factory()->for($company)->create(['visual_key' => 'small-pink-bag']);
 
         $response = $this->actingAs($admin)->put(route('package-categories.update', $category), [
             ...$this->validPayload(),
             'name' => 'Mediano actualizado',
             'price' => '4.25',
             'storage_increment_interval_weeks' => 2,
+            'visual_key' => 'kraft-bag',
         ]);
 
         $response->assertRedirect(route('package-categories.edit', $category));
         $this->assertSame('Mediano actualizado', $category->fresh()->name);
         $this->assertSame('4.25', $category->fresh()->price);
         $this->assertSame(2, $category->fresh()->storage_increment_interval_weeks);
+        $this->assertSame('small-pink-bag', $category->fresh()->visual_key);
     }
 
     public function test_operator_cannot_manage_categories(): void

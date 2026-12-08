@@ -47,10 +47,10 @@
                     <h2 class="text-xs font-bold uppercase tracking-wider text-kimy-secondary">Almacenaje</h2>
                     <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
                         <div>
-                            <x-input-label for="package_category_id" value="Categoría / tamaño" />
+                            <x-input-label for="package_category_id" value="Categoría de bolsa" />
                             <x-select-input id="package_category_id" name="package_category_id" class="mt-1.5" required>
                                 @foreach ($categories as $category)
-                                    <option value="{{ $category->id }}" @selected((int) old('package_category_id', $package->package_category_id) === $category->id)>
+                                    <option value="{{ $category->id }}" data-category-visual-key="{{ $category->visual_key }}" @selected((int) old('package_category_id', $package->package_category_id) === $category->id)>
                                         {{ $category->name }} · Bs {{ number_format((float) $category->price, 2) }}{{ $category->active ? '' : ' (inactiva, actual)' }}
                                     </option>
                                 @endforeach

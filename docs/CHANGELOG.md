@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## FASE 06
+
+- Se incorporan cinco categorías de bolsas con claves visuales estables y carga idempotente por empresa; el recargo de paquetes en custodia usa períodos exactos de 168 horas.
+- Se amplió el logo superior en la imagen QR compartible; la búsqueda incremental ofrece coincidencias, resaltado y navegación por teclado, respetando el estado seleccionado.
+- Se creó la entrada de reglas para Antigravity; su descubrimiento automático aún requiere verificación en la aplicación.
+- Validación integrada: 357 pruebas PHP, 16 JavaScript, compilación, Pint y auditorías aprobadas. En MariaDB aislado se verificaron la migración, tarifas, idempotencia, flujo HTTP y escenarios de concurrencia. La aceptación del hosting y de dispositivos reales permanece pendiente.
+
 ## Actualización de seguridad de dependencias
 
 - Se actualizan Laravel dentro de la rama 13, CommonMark y los componentes Symfony afectados, sin modificar reglas comerciales.

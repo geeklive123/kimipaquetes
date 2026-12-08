@@ -64,8 +64,11 @@
                         <dd class="mt-1 text-sm font-semibold text-kimy-ink">{{ $package->branch?->name ?? 'Sin registrar' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-semibold uppercase tracking-wide text-kimy-muted">Categoría / tamaño</dt>
-                        <dd class="mt-1 text-sm font-semibold text-kimy-ink">{{ $package->category?->name ?? 'Sin categoría' }}</dd>
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-kimy-muted">Categoría de bolsa</dt>
+                        <dd class="mt-1 flex items-center gap-2 text-sm font-semibold text-kimy-ink">
+                            <x-package-bag-illustration :visual-key="$package->category?->visual_key" size="xs" class="shrink-0" />
+                            <span>{{ $package->category?->name ?? 'Sin categoría' }}</span>
+                        </dd>
                     </div>
                     <div>
                         <dt class="text-xs font-semibold uppercase tracking-wide text-kimy-muted">Código / ubicación</dt>

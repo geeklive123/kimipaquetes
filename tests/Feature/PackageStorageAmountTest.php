@@ -20,9 +20,9 @@ class PackageStorageAmountTest extends TestCase
         return [
             'day 1' => ['2026-10-01 18:00:00', 1, '0.00', '2.00'],
             'day 7' => ['2026-10-07 18:00:00', 7, '0.00', '2.00'],
-            'day 8' => ['2026-10-08 00:01:00', 8, '1.00', '3.00'],
+            'day 8 before 168 hours' => ['2026-10-08 00:01:00', 8, '0.00', '2.00'],
             'day 14' => ['2026-10-14 23:59:00', 14, '1.00', '3.00'],
-            'day 15' => ['2026-10-15 00:01:00', 15, '2.00', '4.00'],
+            'day 15 before 336 hours' => ['2026-10-15 00:01:00', 15, '1.00', '3.00'],
         ];
     }
 
@@ -101,7 +101,20 @@ class PackageStorageAmountTest extends TestCase
         );
 
         $this->assertSame(8, $amount['daysStored']);
-        $this->assertSame('3.00', $amount['totalAmount']);
+        $this->assertSame('2.00', $amount['totalAmount']);
+    }
+
+    public function test_exact_elapsed_hours_define_weekly_surcharges(): void
+    {
+        $receivedAt = CarbonImmutable::parse('2026-10-01 10:00:00', 'America/La_Paz');
+        $package = Package::factory()->create([
+            'storage_price' => '2.00', 'weekly_storage_increment' => '2.00', 'received_at' => $receivedAt,
+        ]);
+
+        foreach ([0 => '2.00', 10079 => '2.00', 10080 => '4.00', 20160 => '6.00', 30240 => '8.00'] as $minutes => $expected) {
+            $amount = app(CalculatePackageStorageAmountAction::class)->execute($package, $receivedAt->addMinutes($minutes));
+            $this->assertSame($expected, $amount['totalAmount']);
+        }
     }
 
     public function test_delivered_package_uses_frozen_final_amount(): void

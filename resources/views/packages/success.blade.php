@@ -29,9 +29,11 @@
                         </dl>
                     </div>
 
-                    <div class="flex flex-col items-center justify-center rounded-2xl border border-kimy-border bg-kimy-surface-muted/40 p-4 text-center">
+                    <div class="flex flex-col items-center justify-center rounded-2xl border border-kimy-primary-border bg-[#F9F5FC] p-4 text-center sm:p-5">
                         @if ($pickupQrDataUri)
-                            <img src="{{ $pickupQrDataUri }}" alt="Código QR para recoger el paquete {{ $package->tracking_code }}" class="h-auto w-full max-w-64 rounded-xl bg-white p-2 shadow-kimy-sm">
+                            <div class="w-full max-w-[17rem] overflow-hidden rounded-2xl border border-kimy-border bg-white p-3 shadow-kimy-sm">
+                                <img src="{{ $pickupQrDataUri }}" alt="Código QR para recoger el paquete {{ $package->tracking_code }}" class="mx-auto h-auto w-full object-contain">
+                            </div>
                             <p class="mt-3 text-xs leading-5 text-kimy-muted">El operador verificará los datos antes de confirmar la entrega.</p>
                         @else
                             <p class="text-sm font-semibold text-kimy-ink">El QR solo se muestra al generarlo.</p>

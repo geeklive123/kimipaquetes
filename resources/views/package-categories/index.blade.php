@@ -25,13 +25,14 @@
             dirty: false,
             form: {
                 name: @js((string) old('name', '')),
+                visual_key: '',
                 code_prefix: @js((string) old('code_prefix', '')),
                 price: @js((string) old('price', '')),
                 commission_rate: @js((string) old('commission_rate', '')),
                 weekly_storage_increment: @js((string) old('weekly_storage_increment', '0.00')),
                 storage_increment_interval_weeks: @js((string) old('storage_increment_interval_weeks', '1')),
-                code_start: @js((string) old('code_start', '')),
-                code_end: @js((string) old('code_end', '')),
+                code_start: @js((string) old('code_start', '1')),
+                code_end: @js((string) old('code_end', '9999')),
                 color: @js((string) old('color', '#43216D')),
                 active: @js((bool) old('active', true)),
             },
@@ -75,13 +76,14 @@
                 this.dirty = false;
                 this.form = {
                     name: '',
+                    visual_key: '',
                     code_prefix: '',
                     price: '',
                     commission_rate: '',
                     weekly_storage_increment: '0.00',
                     storage_increment_interval_weeks: '1',
-                    code_start: '',
-                    code_end: '',
+                    code_start: '1',
+                    code_end: '9999',
                     color: '#43216D',
                     active: true,
                 };
@@ -95,13 +97,14 @@
                 this.dirty = false;
                 this.form = {
                     name: category.name ?? '',
+                    visual_key: category.visual_key ?? '',
                     code_prefix: category.code_prefix ?? '',
                     price: category.priceRaw ?? '',
                     commission_rate: category.commissionRaw ?? '',
                     weekly_storage_increment: category.incrementRaw ?? '0.00',
                     storage_increment_interval_weeks: String(category.intervalWeeks ?? 1),
-                    code_start: String(category.code_start ?? ''),
-                    code_end: String(category.code_end ?? ''),
+                    code_start: String(category.code_start ?? '1'),
+                    code_end: String(category.code_end ?? '9999'),
                     color: category.color || '#43216D',
                     active: Boolean(category.active),
                 };
@@ -121,6 +124,16 @@
                 } else if (this.selectedCategory !== null) {
                     this.closeDetail();
                 }
+            },
+            get visualKeyLabel() {
+                const labels = {
+                    'small-pink-bag': 'Bolsa pequeña rosada (clave visual del sistema)',
+                    'kraft-bag': 'Bolsa kraft (clave visual del sistema)',
+                    'medium-black-bag': 'Bolsa negra mediana (clave visual del sistema)',
+                    'large-green-bag': 'Bolsa grande verde (clave visual del sistema)',
+                    'extra-large-black-bag': 'Bolsa negra extra grande (clave visual del sistema)',
+                };
+                return labels[this.form.visual_key] || 'Ilustración genérica de bolsa';
             },
             get rangeInvalid() {
                 const start = parseInt(this.form.code_start, 10);
@@ -164,7 +177,7 @@
                         </div>
                         <div class="min-w-0">
                             <h1 class="text-2xl font-extrabold tracking-tight text-kimy-ink">Categorías de paquetes</h1>
-                            <p class="mt-0.5 text-sm text-kimy-muted">Administra tamaños, rangos, incrementos y tarifas de almacenaje.</p>
+                            <p class="mt-0.5 text-sm text-kimy-muted">Administra los tipos de bolsa, tarifas iniciales, recargos semanales y comisiones.</p>
                         </div>
                     </div>
 
@@ -232,10 +245,10 @@
                 @if ($categories->isEmpty())
                     <section class="rounded-[22px] border border-dashed border-kimy-primary-border bg-white px-6 py-12 text-center shadow-kimy-sm">
                         <div class="mx-auto flex h-20 w-24 items-center justify-center">
-                            <x-package-box-illustration class="h-20 w-24" />
+                            <x-package-bag-illustration class="h-20 w-20" />
                         </div>
                         <h2 class="mt-4 text-lg font-extrabold text-kimy-ink">Todavía no hay categorías registradas</h2>
-                        <p class="mx-auto mt-1.5 max-w-md text-sm text-kimy-muted">Configura los tamaños, rangos de ubicación y tarifas de almacenaje para empezar a recibir paquetes.</p>
+                        <p class="mx-auto mt-1.5 max-w-md text-sm text-kimy-muted">Configura los tipos de bolsa y tarifas de almacenaje para empezar a recibir paquetes.</p>
                         @can('create', \App\Models\PackageCategory::class)
                             <div class="mt-6">
                                 <a
@@ -262,8 +275,18 @@
                                 $formattedIncrement = 'Bs ' . number_format((float) $category->weekly_storage_increment, 2);
                                 $frequencyText = 'cada ' . $category->storage_increment_interval_weeks . ' ' . ($category->storage_increment_interval_weeks === 1 ? 'semana' : 'semanas');
                                 $canUpdate = Auth::user()->can('update', $category);
+                                $visualTypeLabel = match ($category->visual_key) {
+                                    'small-pink-bag' => 'Bolsa pequeña rosada',
+                                    'kraft-bag' => 'Bolsa kraft',
+                                    'medium-black-bag' => 'Bolsa negra mediana',
+                                    'large-green-bag' => 'Bolsa grande verde',
+                                    'extra-large-black-bag' => 'Bolsa negra extra grande',
+                                    default => 'Bolsa estándar',
+                                };
                                 $categoryPayload = [
                                     'name' => $category->name,
+                                    'visual_key' => $category->visual_key ?? '',
+                                    'visualTypeLabel' => $visualTypeLabel,
                                     'code_prefix' => $category->code_prefix,
                                     'code_start' => $category->code_start,
                                     'code_end' => $category->code_end,
@@ -320,17 +343,14 @@
                                                     </span>
                                                 @endif
 
-                                                @if ($category->color)
-                                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold text-white ring-1 ring-white/30" title="Color configurado: {{ $category->color }}">
-                                                        <span class="h-2.5 w-2.5 rounded-full ring-1 ring-white/80" style="background-color: {{ $category->color }}"></span>
-                                                        <span class="font-mono uppercase">{{ $category->color }}</span>
-                                                    </span>
-                                                @endif
+                                                <span class="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold text-white ring-1 ring-white/30">
+                                                    <span>{{ $visualTypeLabel }}</span>
+                                                </span>
                                             </div>
                                         </div>
 
-                                        <div class="shrink-0 self-end">
-                                            <x-package-box-illustration class="h-16 w-20 drop-shadow-md transition duration-200 group-hover:scale-105 sm:h-20 sm:w-24" />
+                                        <div class="shrink-0 self-end rounded-2xl bg-white/90 p-1.5 shadow-md ring-1 ring-white/60">
+                                            <x-package-bag-illustration :visual-key="$category->visual_key" class="h-16 w-16 transition duration-200 group-hover:scale-105 sm:h-[4.5rem] sm:w-[4.5rem]" />
                                         </div>
                                     </div>
                                 </div>
@@ -338,18 +358,6 @@
                                 <!-- Cuerpo blanco con cuadrícula comercial 2x2 -->
                                 <div class="-mt-3 flex flex-1 flex-col justify-between rounded-t-[20px] bg-white px-5 pb-5 pt-5 sm:px-6">
                                     <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                        <div class="flex items-start gap-3 rounded-2xl bg-[#F5F0FA] p-3.5">
-                                            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/80 text-[#43216D]">
-                                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3.75 17.25 17.25 3.75a1.5 1.5 0 0 1 2.121 0l.879.879a1.5 1.5 0 0 1 0 2.121L6.75 20.25a1.5 1.5 0 0 1-2.121 0l-.879-.879a1.5 1.5 0 0 1 0-2.121ZM14.25 6.75l1.5 1.5m-4.5 1.5 1.5 1.5m-4.5 1.5 1.5 1.5" />
-                                                </svg>
-                                            </span>
-                                            <div class="min-w-0">
-                                                <dt class="text-xs font-medium text-kimy-muted">Rango</dt>
-                                                <dd class="mt-0.5 font-mono text-lg font-extrabold text-kimy-ink">{{ $category->codeRange() }}</dd>
-                                            </div>
-                                        </div>
-
                                         <div class="flex items-start gap-3 rounded-2xl bg-[#FDF2F8] p-3.5 ring-1 ring-[#F5D0E6]/60">
                                             <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/85 text-[#9D2E76]">
                                                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -357,20 +365,8 @@
                                                 </svg>
                                             </span>
                                             <div class="min-w-0">
-                                                <dt class="text-xs font-semibold text-[#9D2E76]">Precio de almacenaje</dt>
+                                                <dt class="text-xs font-semibold text-[#9D2E76]">Precio inicial</dt>
                                                 <dd class="mt-0.5 break-words text-2xl font-black tracking-tight text-[#43216D]">{{ $formattedPrice }}</dd>
-                                            </div>
-                                        </div>
-
-                                        <div class="flex items-start gap-3 rounded-2xl bg-[#F5F0FA] p-3.5">
-                                            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/80 text-[#43216D]">
-                                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                                                </svg>
-                                            </span>
-                                            <div class="min-w-0">
-                                                <dt class="text-xs font-medium text-kimy-muted">Comisión por entrega</dt>
-                                                <dd class="mt-0.5 text-lg font-extrabold text-kimy-ink">{{ $formattedCommission }}</dd>
                                             </div>
                                         </div>
 
@@ -382,8 +378,32 @@
                                             </span>
                                             <div class="min-w-0">
                                                 <dt class="text-xs font-medium text-kimy-muted">Incremento de almacenaje</dt>
-                                                <dd class="mt-0.5 text-lg font-extrabold leading-tight text-kimy-ink">{{ $formattedIncrement }}</dd>
+                                                <dd class="mt-0.5 text-lg font-extrabold leading-tight text-kimy-ink">+{{ $formattedIncrement }}</dd>
                                                 <p class="mt-0.5 text-xs font-medium text-kimy-muted">{{ $frequencyText }}</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-start gap-3 rounded-2xl bg-[#F5F0FA] p-3.5">
+                                            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/80 text-[#43216D]">
+                                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                                </svg>
+                                            </span>
+                                            <div class="min-w-0">
+                                                <dt class="text-xs font-medium text-kimy-muted">Comisión por entrega</dt>
+                                                <dd class="mt-0.5 text-base font-extrabold text-kimy-ink">{{ $formattedCommission }}</dd>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-start gap-3 rounded-2xl bg-[#F5F0FA] p-3.5">
+                                            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/80 text-[#43216D]">
+                                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5.25 8.25h15m-16.5 7.5h15m-1.8-13.5-3.9 19.5m-2.1-19.5-3.9 19.5" />
+                                                </svg>
+                                            </span>
+                                            <div class="min-w-0">
+                                                <dt class="text-xs font-medium text-kimy-muted">Prefijo interno</dt>
+                                                <dd class="mt-0.5 font-mono text-base font-extrabold text-kimy-ink">{{ $category->code_prefix }}</dd>
                                             </div>
                                         </div>
                                     </dl>
@@ -456,12 +476,14 @@
                             </span>
                             <div class="min-w-0">
                                 <h2 id="category-form-modal-title" class="truncate text-xl font-extrabold tracking-tight text-white sm:text-2xl" x-text="formMode === 'edit' ? 'Editar categoría' : 'Crear nueva categoría'"></h2>
-                                <p class="mt-0.5 text-xs text-white/85 sm:text-sm">Define el tipo de paquete, sus tarifas y las condiciones de almacenaje.</p>
+                                <p class="mt-0.5 text-xs text-white/85 sm:text-sm">Define el tipo de bolsa, sus tarifas iniciales y las condiciones de almacenaje.</p>
                             </div>
                         </div>
 
                         <div class="flex shrink-0 items-center gap-3">
-                            <x-package-box-illustration class="hidden h-14 w-16 drop-shadow-md sm:block" />
+                            <div class="hidden rounded-2xl bg-white/90 p-1.5 shadow-md sm:block">
+                                <x-package-bag-illustration class="h-12 w-12" />
+                            </div>
                             <button
                                 type="button"
                                 @click="requestCloseFormModal()"
@@ -574,11 +596,11 @@
 
                     <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div class="rounded-2xl bg-[#F5F0FA] p-3.5">
-                            <dt class="text-xs font-medium text-kimy-muted">Rango de ubicaciones</dt>
-                            <dd class="mt-1 font-mono text-base font-extrabold text-kimy-ink" x-text="selectedCategory?.range"></dd>
+                            <dt class="text-xs font-medium text-kimy-muted">Tipo visual de bolsa</dt>
+                            <dd class="mt-1 text-base font-extrabold text-kimy-ink" x-text="selectedCategory?.visualTypeLabel"></dd>
                         </div>
                         <div class="rounded-2xl bg-[#FDF2F8] p-3.5">
-                            <dt class="text-xs font-semibold text-[#9D2E76]">Precio de almacenaje</dt>
+                            <dt class="text-xs font-semibold text-[#9D2E76]">Precio inicial</dt>
                             <dd class="mt-1 text-xl font-black text-[#43216D]" x-text="selectedCategory?.price"></dd>
                         </div>
                         <div class="rounded-2xl bg-[#F5F0FA] p-3.5">

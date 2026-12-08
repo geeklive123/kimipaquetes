@@ -84,7 +84,7 @@ class GenerateShareablePickupQrImageAction
     private function composeImage(Package $package, string $qrPng): string
     {
         $package->loadMissing('branch:id,address');
-        $canvas = imagecreatetruecolor(900, 1120);
+        $canvas = imagecreatetruecolor(900, 1200);
         $qrImage = imagecreatefromstring($qrPng);
 
         if ($canvas === false || $qrImage === false) {
@@ -101,7 +101,7 @@ class GenerateShareablePickupQrImageAction
         $logoDrawn = $this->drawLogo($canvas);
 
         if (! $logoDrawn) {
-            $this->drawCenteredText($canvas, (string) config('kimy.company.name'), 42, 110, $red, bold: true);
+            $this->drawCenteredText($canvas, (string) config('kimy.company.name'), 42, 145, $red, bold: true);
         }
 
         $address = trim((string) $package->branch?->address);
@@ -111,24 +111,24 @@ class GenerateShareablePickupQrImageAction
         }
 
         if ($address !== '') {
-            $this->drawCenteredText($canvas, 'Dirección:', 18, 184, $gray, bold: true);
-            $this->drawCenteredWrappedText($canvas, $address, 19, 214, $black, maxWidth: 780, lineHeight: 27);
+            $this->drawCenteredText($canvas, 'Dirección:', 18, 264, $gray, bold: true);
+            $this->drawCenteredWrappedText($canvas, $address, 19, 294, $black, maxWidth: 780, lineHeight: 27);
         }
-        $this->drawCenteredText($canvas, 'Código:', 20, 272, $gray, bold: true);
-        $this->drawCenteredText($canvas, $package->tracking_code, 31, 308, $black, bold: true);
-        $this->drawCenteredText($canvas, 'Destinatario:', 20, 344, $gray, bold: true);
-        $this->drawCenteredText($canvas, $package->recipient_name, 28, 380, $black, bold: true);
-        $this->drawCenteredText($canvas, 'Celular:', 20, 416, $gray, bold: true);
-        $this->drawCenteredText($canvas, $package->recipient_phone, 28, 452, $black, bold: true);
+        $this->drawCenteredText($canvas, 'Código:', 20, 352, $gray, bold: true);
+        $this->drawCenteredText($canvas, $package->tracking_code, 31, 388, $black, bold: true);
+        $this->drawCenteredText($canvas, 'Destinatario:', 20, 424, $gray, bold: true);
+        $this->drawCenteredText($canvas, $package->recipient_name, 28, 460, $black, bold: true);
+        $this->drawCenteredText($canvas, 'Celular:', 20, 496, $gray, bold: true);
+        $this->drawCenteredText($canvas, $package->recipient_phone, 28, 532, $black, bold: true);
 
         $qrX = (int) floor((imagesx($canvas) - imagesx($qrImage)) / 2);
-        imagecopy($canvas, $qrImage, $qrX, 466, 0, 0, imagesx($qrImage), imagesy($qrImage));
+        imagecopy($canvas, $qrImage, $qrX, 546, 0, 0, imagesx($qrImage), imagesy($qrImage));
         imagedestroy($qrImage);
         $this->drawCenteredText(
             $canvas,
             'Presenta este QR para recoger tu paquete en '.config('kimy.company.name').'.',
             22,
-            1070,
+            1150,
             $black,
         );
 
@@ -162,10 +162,10 @@ class GenerateShareablePickupQrImageAction
 
         $width = imagesx($logo);
         $height = imagesy($logo);
-        $scale = min(150 / $width, 150 / $height);
+        $scale = min(400 / $width, 200 / $height);
         $drawWidth = max(1, (int) round($width * $scale));
         $drawHeight = max(1, (int) round($height * $scale));
-        imagecopyresampled($canvas, $logo, 375 + intdiv(150 - $drawWidth, 2), 25 + intdiv(150 - $drawHeight, 2), 0, 0, $drawWidth, $drawHeight, $width, $height);
+        imagecopyresampled($canvas, $logo, 250 + intdiv(400 - $drawWidth, 2), 25 + intdiv(200 - $drawHeight, 2), 0, 0, $drawWidth, $drawHeight, $width, $height);
         imagedestroy($logo);
 
         return true;

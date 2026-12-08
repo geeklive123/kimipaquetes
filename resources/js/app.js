@@ -4,6 +4,7 @@ import Alpine from 'alpinejs';
 import './pickup-scanner';
 import './package-qr-share';
 import './seller-live-search';
+import './package-live-search';
 
 window.Alpine = Alpine;
 

@@ -9,17 +9,28 @@
         dirty: false,
         form: {
             name: @js((string) old('name', $category->name ?? '')),
+            visual_key: @js((string) ($category->visual_key ?? '')),
             code_prefix: @js((string) old('code_prefix', $category->code_prefix ?? '')),
             price: @js((string) old('price', $category->price ?? '')),
             commission_rate: @js((string) old('commission_rate', $category->commission_rate ?? '')),
             weekly_storage_increment: @js((string) old('weekly_storage_increment', $category->weekly_storage_increment ?? '0.00')),
             storage_increment_interval_weeks: @js((string) old('storage_increment_interval_weeks', $category->storage_increment_interval_weeks ?? '1')),
-            code_start: @js((string) old('code_start', $category->code_start ?? '')),
-            code_end: @js((string) old('code_end', $category->code_end ?? '')),
+            code_start: @js((string) old('code_start', $category->code_start ?? '1')),
+            code_end: @js((string) old('code_end', $category->code_end ?? '9999')),
             color: @js((string) old('color', $category->color ?: '#43216D')),
             active: @js((bool) old('active', $category->active ?? true)),
         },
         markDirty() { this.dirty = true; },
+        get visualKeyLabel() {
+            const labels = {
+                'small-pink-bag': 'Bolsa pequeña rosada (clave visual del sistema)',
+                'kraft-bag': 'Bolsa kraft (clave visual del sistema)',
+                'medium-black-bag': 'Bolsa negra mediana (clave visual del sistema)',
+                'large-green-bag': 'Bolsa grande verde (clave visual del sistema)',
+                'extra-large-black-bag': 'Bolsa negra extra grande (clave visual del sistema)',
+            };
+            return labels[this.form.visual_key] || 'Ilustración genérica de bolsa';
+        },
         get rangeInvalid() {
             const start = parseInt(this.form.code_start, 10);
             const end = parseInt(this.form.code_end, 10);

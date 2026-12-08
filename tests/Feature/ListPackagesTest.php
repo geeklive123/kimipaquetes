@@ -40,6 +40,21 @@ class ListPackagesTest extends TestCase
         $response->assertDontSee($otherPackage->recipient_name);
     }
 
+    public function test_search_finds_first_phone_digit_with_status_and_company_isolation(): void
+    {
+        [$user, $branch] = $this->userWithBranch();
+        $matching = Package::factory()->forBranch($branch)->create(['recipient_phone' => '71234567', 'sender_phone' => '11111111']);
+        [, $otherBranch] = $this->userWithBranch();
+        $otherCompany = Package::factory()->forBranch($otherBranch)->create(['recipient_phone' => '71234567']);
+        $otherStatus = Package::factory()->forBranch($branch)->withStatus(PackageStatus::Delivered)->create(['recipient_phone' => '71234567']);
+
+        $this->actingAs($user)->get(route('packages.index', ['search' => '7', 'status' => PackageStatus::Received->value]))
+            ->assertOk()
+            ->assertSee($matching->tracking_code)
+            ->assertDontSee($otherCompany->tracking_code)
+            ->assertDontSee($otherStatus->tracking_code);
+    }
+
     public function test_status_filter_only_lists_matching_packages(): void
     {
         [$user, $branch] = $this->userWithBranch();

@@ -12,7 +12,7 @@ Se genera un token aleatorio de 64 caracteres, con hash SHA-256 para validación
 
 ## Almacenaje y pagos
 
-Se cuentan fechas calendario inclusivas en `America/La_Paz`. `extra = intdiv(max(0, días - 1), intervalo_en_semanas * 7)` y `total = base + extra * incremento`. El valor final se congela al entregar; un paquete cancelado no acumula recargo. Registrar pago pendiente fija el importe calculado en ese momento; repetir la operación es idempotente. Un cambio permitido de categoría actualiza valores de almacenaje aun si el paquete está pagado, sin recalcular automáticamente el pago.
+Para paquetes en custodia, el recargo se calcula por períodos completos de 168 horas desde la fecha y hora de recepción: `extra = intdiv(segundos_transcurridos, intervalo_en_semanas * 604800)` y `total = base + extra * incremento`. Las fechas se presentan en `America/La_Paz`; los días mostrados son fechas calendario inclusivas y no determinan el recargo. El valor final se congela al entregar; los registros históricos entregados sin importe congelado conservan el cálculo anterior. Un paquete cancelado no acumula recargo. Registrar pago pendiente fija el importe calculado en ese momento; repetir la operación es idempotente. Un cambio permitido de categoría actualiza valores de almacenaje aun si el paquete está pagado, sin recalcular automáticamente el pago.
 
 ## Comisiones y roles
 
@@ -24,6 +24,6 @@ Owner, admin y operator pueden consultar, crear, compartir, cobrar y entregar pa
 
 Estas reglas pueden causar cobros incompletos o comisiones distintas a las esperadas: un pago anticipado permanece pagado aunque aumente el importe, y cambiar la categoría de un paquete pagado no ajusta el cobro. Una tarifa de comisión modificada antes de liquidar cambia el cálculo. El QR generado actualmente no tiene vencimiento fijo.
 
-Las categorías, precios, incrementos, intervalos y comisiones reales deben configurarse con los datos proporcionados por KIMY; el seeder inicial no los inventa.
+Las cinco categorías iniciales de bolsas tienen precio base Bs 2, incremento Bs 2 e intervalo de una semana. Su instalación es explícita y no asigna comisión. Los nombres, tarifas y estados se pueden editar posteriormente; la clave visual no cambia con el nombre. El seeder inicial de propietario no instala estas categorías.
 
 Fuentes de implementación: `app/Actions/Packages`, `app/Actions/SellerCommissions`, `app/Policies` y `app/Enums`. No modificar estas reglas sin autorización.

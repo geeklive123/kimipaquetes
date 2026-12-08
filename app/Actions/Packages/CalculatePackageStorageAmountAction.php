@@ -18,9 +18,12 @@ class CalculatePackageStorageAmountAction
         $baseCents = $this->toCents($package->storage_price);
         $incrementCents = $this->toCents($package->weekly_storage_increment);
         $daysStored = $this->daysStored($package, $asOf);
-        $extraWeeks = $package->status === PackageStatus::Cancelled
-            ? 0
-            : intdiv(max(0, $daysStored - 1), $package->storage_increment_interval_weeks * 7);
+        $extraWeeks = match ($package->status) {
+            PackageStatus::Cancelled => 0,
+            // Legacy delivered records without a frozen amount retain their historical calculation.
+            PackageStatus::Delivered => intdiv(max(0, $daysStored - 1), $package->storage_increment_interval_weeks * 7),
+            default => $this->elapsedIntervals($package, $asOf),
+        };
         $surchargeCents = $extraWeeks * $incrementCents;
         $calculatedTotalCents = $baseCents + $surchargeCents;
         $totalCents = $package->status === PackageStatus::Delivered && $package->final_storage_amount !== null
@@ -34,6 +37,17 @@ class CalculatePackageStorageAmountAction
             'surchargeAmount' => $this->fromCents(max(0, $totalCents - $baseCents)),
             'totalAmount' => $this->fromCents($totalCents),
         ];
+    }
+
+    private function elapsedIntervals(Package $package, ?CarbonInterface $asOf): int
+    {
+        if ($package->received_at === null) {
+            return 0;
+        }
+
+        $elapsedSeconds = max(0, ($asOf ?? now())->getTimestamp() - $package->received_at->getTimestamp());
+
+        return intdiv($elapsedSeconds, $package->storage_increment_interval_weeks * 7 * 24 * 60 * 60);
     }
 
     private function daysStored(Package $package, ?CarbonInterface $asOf): int

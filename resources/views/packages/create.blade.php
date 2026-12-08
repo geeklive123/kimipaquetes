@@ -77,26 +77,66 @@
 
                 <section x-data="{
                     selected: @js((string) old('package_category_id')),
-                    categories: @js($categories->map(fn ($category) => ['id' => (string) $category->id, 'price' => number_format((float) $category->price, 2)])->values()),
-                    get chosenCategory() { return this.categories.find((category) => category.id === this.selected); }
+                    categories: @js($categories->map(fn ($category) => [
+                        'id' => (string) $category->id,
+                        'price' => number_format((float) $category->price, 2),
+                        'name' => $category->name,
+                        'increment' => number_format((float) $category->weekly_storage_increment, 2),
+                        'intervalWeeks' => (int) $category->storage_increment_interval_weeks,
+                    ])->values()),
+                    get chosenCategory() { return this.categories.find((category) => category.id === this.selected); },
+                    get chosenIncrementText() {
+                        if (!this.chosenCategory) return '';
+                        const weeks = this.chosenCategory.intervalWeeks;
+                        return `+Bs ${this.chosenCategory.increment} cada ${weeks === 1 ? '7 días' : weeks + ' semanas'}`;
+                    }
                 }" class="kimy-card border-t-4 border-t-kimy-accent p-5 sm:p-6">
                     <div class="mb-5">
-                        <p class="text-xs font-bold uppercase tracking-wider text-kimy-primary">TAMAÑO, UBICACIÓN Y PAGO</p>
-                        <p class="mt-1 text-sm text-kimy-muted">Selecciona la categoría, asigna ubicación física y define el estado de pago.</p>
+                        <p class="text-xs font-bold uppercase tracking-wider text-kimy-primary">TIPO DE BOLSA, UBICACIÓN Y PAGO</p>
+                        <p class="mt-1 text-sm text-kimy-muted">Selecciona el tipo de bolsa, asigna la ubicación física y define el estado de pago.</p>
                     </div>
                     <fieldset>
-                        <legend class="text-sm font-semibold text-kimy-ink">Categoría / tamaño</legend>
-                        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        <legend class="text-sm font-semibold text-kimy-ink">Categoría de bolsa</legend>
+                        <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                             @forelse ($categories as $category)
-                                <label class="relative cursor-pointer overflow-hidden rounded-xl border bg-kimy-surface p-4 transition hover:border-kimy-secondary" :class="selected == '{{ $category->id }}' ? 'border-kimy-primary ring-2 ring-kimy-primary-soft' : 'border-kimy-border'">
-                                    <span class="absolute inset-x-0 top-0 h-1" style="background-color: {{ $category->color ?: '#8251A1' }}"></span>
+                                @php
+                                    $intervalWeeks = (int) $category->storage_increment_interval_weeks;
+                                    $incrementText = '+Bs ' . number_format((float) $category->weekly_storage_increment, 2)
+                                        . ($intervalWeeks === 1 ? ' / 7 días' : ' / ' . $intervalWeeks . ' sem.');
+                                @endphp
+                                <label
+                                    data-category-visual-key="{{ $category->visual_key }}"
+                                    class="group relative flex cursor-pointer flex-col items-center justify-between rounded-2xl border-2 p-3 text-center transition focus-within:ring-2 focus-within:ring-[#8251A1] focus-within:ring-offset-1 sm:p-3.5"
+                                    :class="selected == '{{ $category->id }}'
+                                        ? 'border-[#43216D] bg-[#F2ECF8] shadow-kimy-md ring-2 ring-[#43216D]/20'
+                                        : 'border-kimy-border bg-white hover:border-[#8251A1]/70 hover:bg-[#F9F5FC]'"
+                                >
                                     <input type="radio" name="package_category_id" value="{{ $category->id }}" x-model="selected" class="sr-only" required>
-                                    <span class="block font-bold text-kimy-ink">{{ $category->name }}</span>
-                                    <span class="mt-1.5 block font-mono text-xs text-kimy-muted">{{ $category->codeRange() }}</span>
-                                    <span class="mt-3 block text-sm font-extrabold text-kimy-primary">Bs {{ number_format((float) $category->price, 2) }}</span>
+
+                                    <span
+                                        class="absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full border transition"
+                                        :class="selected == '{{ $category->id }}'
+                                            ? 'border-[#43216D] bg-[#43216D] text-white'
+                                            : 'border-kimy-border bg-white text-transparent'"
+                                        aria-hidden="true"
+                                    >
+                                        <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                                            <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.3a1 1 0 0 1-1.42.004L3.29 9.258a1 1 0 1 1 1.414-1.414l4.04 4.04 6.543-6.588a1 1 0 0 1 1.417-.006Z" clip-rule="evenodd" />
+                                        </svg>
+                                    </span>
+
+                                    <div class="mt-1 flex h-16 w-16 items-center justify-center rounded-xl bg-white/80 p-1 shadow-sm transition group-hover:scale-105 sm:h-[4.5rem] sm:w-[4.5rem]">
+                                        <x-package-bag-illustration :visual-key="$category->visual_key" class="h-14 w-14 sm:h-16 sm:w-16" />
+                                    </div>
+
+                                    <div class="mt-2.5 w-full space-y-1">
+                                        <span class="block text-xs font-bold leading-snug text-kimy-ink sm:text-sm">{{ $category->name }}</span>
+                                        <span class="block text-base font-black tracking-tight text-[#43216D] sm:text-lg">Bs {{ number_format((float) $category->price, 2) }}</span>
+                                        <span class="block rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-semibold text-kimy-muted ring-1 ring-kimy-border/70">{{ $incrementText }}</span>
+                                    </div>
                                 </label>
                             @empty
-                                <p class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 sm:col-span-2 lg:col-span-4">No hay categorías activas. Solicita a un administrador que configure una.</p>
+                                <p class="col-span-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 sm:col-span-3 lg:col-span-5">No hay categorías activas. Solicita a un administrador que configure una.</p>
                             @endforelse
                         </div>
                         <x-input-error :messages="$errors->get('package_category_id')" />
@@ -108,8 +148,19 @@
                             <x-input-error :messages="$errors->get('storage_code')" />
                         </div>
                         <div class="rounded-xl border border-kimy-primary-border bg-kimy-primary-soft px-4 py-3">
-                            <p class="text-xs font-semibold uppercase tracking-wider text-kimy-muted">Costo seleccionado</p>
-                            <p class="mt-1 text-xl font-extrabold text-kimy-primary" x-text="chosenCategory ? `Bs ${chosenCategory.price}` : 'Selecciona una categoría'"></p>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-kimy-muted">Bolsa seleccionada</p>
+                            <template x-if="chosenCategory">
+                                <div class="mt-1 flex flex-wrap items-baseline justify-between gap-2">
+                                    <span class="text-sm font-bold text-kimy-ink" x-text="chosenCategory.name"></span>
+                                    <span class="text-xl font-extrabold text-kimy-primary" x-text="`Bs ${chosenCategory.price}`"></span>
+                                </div>
+                            </template>
+                            <template x-if="chosenCategory">
+                                <p class="mt-0.5 text-xs font-medium text-kimy-muted" x-text="chosenIncrementText"></p>
+                            </template>
+                            <template x-if="!chosenCategory">
+                                <p class="mt-1 text-base font-extrabold text-kimy-primary">Selecciona una bolsa</p>
+                            </template>
                         </div>
                     </div>
                     <fieldset class="mt-5">

@@ -40,12 +40,12 @@
                         maxlength="100"
                         x-model="form.name"
                         @input="markDirty()"
-                        placeholder="Ej. Paquete pequeño"
+                        placeholder="Ej. Bolsa pequeña rosada"
                         required
                         @if ($errors->has('name')) aria-invalid="true" @endif
                         class="kimy-input mt-1.5 {{ $errors->has('name') ? 'border-rose-400 ring-1 ring-rose-300' : '' }}"
                     >
-                    <p class="mt-1 text-xs text-kimy-muted">Escribe un nombre que permita identificar fácilmente este tipo de paquete.</p>
+                    <p class="mt-1 text-xs text-kimy-muted">Nombre visible de la bolsa o categoría en recepción y listado.</p>
                     <x-input-error :messages="$errors->get('name')" />
                 </div>
 
@@ -74,14 +74,14 @@
                         maxlength="10"
                         x-model="form.code_prefix"
                         @input="form.code_prefix = form.code_prefix.toUpperCase(); markDirty()"
-                        placeholder="Ej. D, E, G"
+                        placeholder="Ej. KIMBP"
                         required
                         @if ($errors->has('code_prefix')) aria-invalid="true" @endif
                         class="kimy-input mt-1.5 font-mono uppercase {{ $errors->has('code_prefix') ? 'border-rose-400 ring-1 ring-rose-300' : '' }}"
                     >
-                    <p class="mt-1 text-xs text-kimy-muted">Identifica esta categoría dentro de su rango de códigos.</p>
+                    <p class="mt-1 text-xs text-kimy-muted">Prefijo interno único para los códigos de esta categoría (no representa medidas).</p>
                     <p x-cloak x-show="showPrefixTip" x-transition class="mt-1.5 rounded-xl border border-kimy-primary-border bg-[#F2ECF8] px-3 py-2 text-xs text-kimy-ink">
-                        Por ejemplo, si el prefijo es <strong>D</strong> y el rango va del <strong>1</strong> al <strong>50</strong>, se mostrará <strong>D1 – D50</strong>. Es independiente del código de seguimiento general <span class="font-mono">KIM-YYMMDD-NNNN</span>.
+                        El prefijo y la numeración inicial/final son códigos internos de identificación requeridos por el sistema. No definen dimensiones físicas y son independientes del código de seguimiento <span class="font-mono">KIM-YYMMDD-NNNN</span>.
                     </p>
                     <x-input-error :messages="$errors->get('code_prefix')" />
                 </div>
@@ -218,19 +218,19 @@
             </div>
         </section>
 
-        <!-- Sección 4: Rango de identificación -->
+        <!-- Sección 4: Códigos internos de identificación -->
         <section class="space-y-4">
             <div class="flex items-center gap-2.5 rounded-xl bg-[#F2ECF8] px-3.5 py-2.5 text-[#43216D]">
                 <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M3.75 17.25 17.25 3.75a1.5 1.5 0 0 1 2.121 0l.879.879a1.5 1.5 0 0 1 0 2.121L6.75 20.25a1.5 1.5 0 0 1-2.121 0l-.879-.879a1.5 1.5 0 0 1 0-2.121ZM14.25 6.75l1.5 1.5m-4.5 1.5 1.5 1.5m-4.5 1.5 1.5 1.5" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M5.25 8.25h15m-16.5 7.5h15m-1.8-13.5-3.9 19.5m-2.1-19.5-3.9 19.5" />
                 </svg>
-                <h3 class="text-sm font-bold tracking-tight">Rango de identificación</h3>
+                <h3 class="text-sm font-bold tracking-tight">Códigos internos de identificación</h3>
             </div>
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                     <label for="cat_code_start" class="flex items-center gap-1 text-sm font-semibold text-kimy-ink">
-                        <span>Número inicial</span>
+                        <span>Código inicial</span>
                         <span class="text-rose-600" aria-hidden="true">*</span>
                     </label>
                     <input
@@ -247,13 +247,13 @@
                         @if ($errors->has('code_start')) aria-invalid="true" @endif
                         class="kimy-input mt-1.5 {{ $errors->has('code_start') ? 'border-rose-400 ring-1 ring-rose-300' : '' }}"
                     >
-                    <p class="mt-1 text-xs text-kimy-muted">Primer número disponible dentro del rango de esta categoría.</p>
+                    <p class="mt-1 text-xs text-kimy-muted">Numeración inicial interna de identificación (por defecto 1).</p>
                     <x-input-error :messages="$errors->get('code_start')" />
                 </div>
 
                 <div>
                     <label for="cat_code_end" class="flex items-center gap-1 text-sm font-semibold text-kimy-ink">
-                        <span>Número final</span>
+                        <span>Código final</span>
                         <span class="text-rose-600" aria-hidden="true">*</span>
                     </label>
                     <input
@@ -265,13 +265,13 @@
                         inputmode="numeric"
                         x-model="form.code_end"
                         @input="markDirty()"
-                        placeholder="Ej. 50"
+                        placeholder="Ej. 9999"
                         required
                         @if ($errors->has('code_end')) aria-invalid="true" @endif
                         class="kimy-input mt-1.5 {{ $errors->has('code_end') ? 'border-rose-400 ring-1 ring-rose-300' : '' }}"
                     >
-                    <p class="mt-1 text-xs text-kimy-muted">Último número disponible dentro del rango de esta categoría.</p>
-                    <p x-cloak x-show="rangeInvalid" class="mt-1 text-xs font-semibold text-rose-700">El número final debe ser mayor o igual al número inicial.</p>
+                    <p class="mt-1 text-xs text-kimy-muted">Numeración final interna de identificación (por defecto 9999).</p>
+                    <p x-cloak x-show="rangeInvalid" class="mt-1 text-xs font-semibold text-rose-700">El código final debe ser mayor o igual al código inicial.</p>
                     <x-input-error :messages="$errors->get('code_end')" />
                 </div>
             </div>
@@ -342,24 +342,27 @@
         <!-- Vista previa dinámica (siempre visible, compacta en móvil) -->
         <div class="space-y-3 rounded-2xl border border-[#E6DDF0] bg-[#FDF2F8]/80 p-4">
             <div class="flex items-center justify-between gap-2">
-                <p class="text-xs font-bold uppercase tracking-wider text-[#9D2E76]">Vista previa dinámica</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-[#9D2E76]">Tipo visual de bolsa</p>
                 <span class="h-3.5 w-3.5 rounded-full ring-2 ring-white shadow-sm" :style="`background-color: ${form.color || '#43216D'}`"></span>
             </div>
 
-            <!-- Ejemplo de rango -->
-            <div class="rounded-xl border border-[#F5D0E6] bg-white px-3.5 py-3 text-center">
-                <p class="text-[11px] font-semibold uppercase tracking-wide text-kimy-muted">Ejemplo de rango</p>
-                <template x-if="rangePreview">
-                    <p class="mt-1 font-mono text-xl font-black tracking-tight text-[#43216D]" x-text="rangePreview"></p>
-                </template>
-                <template x-if="!rangePreview">
-                    <p class="mt-1 text-xs text-kimy-muted">Completa prefijo, número inicial y final para ver el rango.</p>
-                </template>
+            <!-- Ilustración de bolsa según clave visual del backend -->
+            <div class="flex flex-col items-center rounded-xl border border-[#F5D0E6] bg-white px-3.5 py-3 text-center">
+                <div class="flex h-16 w-16 items-center justify-center">
+                    <span x-show="form.visual_key === 'small-pink-bag'"><x-package-bag-illustration visual-key="small-pink-bag" size="md" /></span>
+                    <span x-show="form.visual_key === 'kraft-bag'"><x-package-bag-illustration visual-key="kraft-bag" size="md" /></span>
+                    <span x-show="form.visual_key === 'medium-black-bag'"><x-package-bag-illustration visual-key="medium-black-bag" size="md" /></span>
+                    <span x-show="form.visual_key === 'large-green-bag'"><x-package-bag-illustration visual-key="large-green-bag" size="md" /></span>
+                    <span x-show="form.visual_key === 'extra-large-black-bag'"><x-package-bag-illustration visual-key="extra-large-black-bag" size="md" /></span>
+                    <span x-show="!['small-pink-bag','kraft-bag','medium-black-bag','large-green-bag','extra-large-black-bag'].includes(form.visual_key)"><x-package-bag-illustration size="md" /></span>
+                </div>
+                <p class="mt-1.5 text-sm font-extrabold text-kimy-ink" x-text="form.name || 'Nueva categoría'"></p>
+                <p class="mt-0.5 text-[11px] font-medium text-kimy-muted" x-text="visualKeyLabel"></p>
             </div>
 
             <!-- Ejemplo de almacenaje (fórmula real: base + extra * incremento cada N semanas) -->
             <div class="rounded-xl border border-kimy-border bg-white px-3.5 py-3">
-                <p class="text-[11px] font-semibold uppercase tracking-wide text-kimy-muted">Ejemplo de almacenaje</p>
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-kimy-muted">Tarifa e incremento</p>
                 <template x-if="storagePreview">
                     <ul class="mt-2 space-y-1.5 text-xs text-kimy-ink">
                         <li class="flex items-center justify-between gap-2">
@@ -406,11 +409,11 @@
                     <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white text-[#43216D]">
                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" /></svg>
                     </span>
-                    <span><strong>Nombre:</strong> identifica el tipo de paquete.</span>
+                    <span><strong>Nombre:</strong> identifica el tipo de bolsa en recepción.</span>
                 </li>
                 <li class="flex items-start gap-2.5">
                     <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white font-mono text-[11px] font-bold text-[#43216D]" aria-hidden="true">A</span>
-                    <span><strong>Prefijo:</strong> identifica el rango de códigos de la categoría.</span>
+                    <span><strong>Prefijo y códigos:</strong> identificación interna de la categoría en el sistema.</span>
                 </li>
                 <li class="flex items-start gap-2.5">
                     <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white text-[#43216D]">
@@ -428,11 +431,7 @@
                     <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white text-[#43216D]">
                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25" /></svg>
                     </span>
-                    <span><strong>Recargo:</strong> importe adicional por el tiempo de almacenaje.</span>
-                </li>
-                <li class="flex items-start gap-2.5">
-                    <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white font-mono text-[11px] font-bold text-[#43216D]" aria-hidden="true">#</span>
-                    <span><strong>Rango:</strong> números inicial y final asignados a la categoría.</span>
+                    <span><strong>Recargo:</strong> importe adicional cada período completo de almacenaje.</span>
                 </li>
             </ul>
         </div>
